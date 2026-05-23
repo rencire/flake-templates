@@ -132,11 +132,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1778707264,
-        "narHash": "sha256-plbqXzhVMg7I1QnDI2nxpyVZgTlRug7VICOcRhTJ6Cw=",
+        "lastModified": 1778737365,
+        "narHash": "sha256-592Uabc2zC3YiP3PVxjJM31dEbcrdYJdAvzcCb7keCI=",
         "owner": "rencire",
         "repo": "entire-cli-flake",
-        "rev": "a08b3c08fc6d6dffdf194f089f0a5786d15db8d2",
+        "rev": "31e8b68918630de152af592c6e11e1f12fed8f91",
         "type": "github"
       },
       "original": {
