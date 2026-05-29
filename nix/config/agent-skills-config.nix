@@ -1,9 +1,15 @@
 {
-  skillSets = {
+  sources = {
     rencire = {
       input = "rencire-skills";
       subdir = "skills";
-      prefix = "rencire";
+    };
+  };
+
+  skillSets = {
+    rc = {
+      source = "rencire";
+      prefix = "rc";
       skills = [
         "dev-loop"
         "doc-table-of-contents"
@@ -14,5 +20,7 @@
     };
   };
 
-  formats = [ "agents" ];
+  targets = {
+    agents.skillSets = [ "rc" ];
+  };
 }

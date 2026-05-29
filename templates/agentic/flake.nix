@@ -31,7 +31,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agent-skills = {
-      url = "github:Kyure-A/agent-skills-nix";
+      url = "github:rencire/agent-skills-nix/per-skill-link-target";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rencire-skills = {

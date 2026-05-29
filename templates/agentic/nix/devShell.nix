@@ -5,7 +5,7 @@ let
   agentBundle = import ./agent-bundle.nix {
     inherit agentSkillsLib inputs;
     lib = pkgs.lib;
-    inherit (agentSkillsConfig) skillSets formats;
+    inherit (agentSkillsConfig) sources skillSets targets;
   };
   pkgs' = (pkgs.extend inputs."llm-agents".overlays.shared-nixpkgs).extend (
     _: prev: {
@@ -28,9 +28,13 @@ in
     # pkgs'.llm-agents.gemini-cli
   ];
   env.GSTACK_HOME = ".gstack";
-  shellHook = agentSkillsLib.mkShellHook {
-    pkgs = pkgs';
-    bundle = agentBundle.bundle pkgs';
-    targets = agentBundle.targets;
-  };
+  shellHook = pkgs'.lib.concatStringsSep "\n" (
+    pkgs'.lib.mapAttrsToList
+      (name: bundle: agentSkillsLib.mkShellHook {
+        pkgs = pkgs';
+        bundle = bundle pkgs';
+        targets = { ${name} = agentBundle.targets.${name}; };
+      })
+      agentBundle.bundles
+  );
 }
