@@ -5,7 +5,7 @@ let
   agentBundle = import ./agent-bundle.nix {
     inherit agentSkillsLib inputs;
     lib = pkgs.lib;
-    inherit (agentSkillsConfig) sources skillSets targets;
+    inherit (agentSkillsConfig) sources skills skillSets targets;
   };
   pkgs' = (pkgs.extend inputs."llm-agents".overlays.shared-nixpkgs).extend (
     _: prev: {
