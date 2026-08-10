@@ -2,6 +2,7 @@
 , inputs
 , lib
 , sources
+, skills
 , skillSets
 , targets
 }:
@@ -47,18 +48,29 @@ let
       };
     };
 
-  mkSkillSetEntries = setName:
+  mkAtomicSkillEntry = skillName:
     let
-      cfg = skillSets.${setName} or (throw "agent-skills: unknown skill set '${setName}'");
-      source = cfg.source or (throw "agent-skills: skill set '${setName}' requires a source");
+      cfg = skills.${skillName} or (throw "agent-skills: unknown skill '${skillName}'");
+      source = cfg.source or (throw "agent-skills: skill '${skillName}' requires a source");
+      path = cfg.path or (throw "agent-skills: skill '${skillName}' requires a path");
       prefix = cfg.prefix or null;
+      finalName = finalNameFor { inherit prefix path; };
     in
     if !(builtins.hasAttr source sources) then
-      throw "agent-skills: skill set '${setName}' references unknown source '${source}'"
+      throw "agent-skills: skill '${skillName}' references unknown source '${source}'"
+    else if skillName != finalName then
+      throw "agent-skills: skill '${skillName}' must be named '${finalName}'"
     else
-      builtins.map
-        (path: mkSelectedSkill { inherit source prefix path; })
-        cfg.skills;
+      mkSelectedSkill { inherit source prefix path; };
+
+  mkSkillSetEntries = setName:
+    let
+      skillNames = skillSets.${setName} or (throw "agent-skills: unknown skill set '${setName}'");
+    in
+    if !(builtins.isList skillNames) then
+      throw "agent-skills: skill set '${setName}' must be a list of skill names"
+    else
+      builtins.map mkAtomicSkillEntry skillNames;
 
   duplicateNames = entries:
     let
@@ -112,7 +124,9 @@ let
     let
       cfg = targets.${targetName};
       selectedSets = cfg.skillSets or [ ];
-      entries = lib.concatMap mkSkillSetEntries selectedSets;
+      selectedSkills = cfg.skills or [ ];
+      entries = lib.concatMap mkSkillSetEntries selectedSets
+        ++ builtins.map mkAtomicSkillEntry selectedSkills;
     in
     entriesToAttrs targetName entries;
 
