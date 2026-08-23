@@ -79,6 +79,10 @@
           description = "A very basic flake with direnv support";
         };
         agentic = agenticTemplate;
+        rust-agentic = {
+          path = ./templates/rust-agentic;
+          description = "Flake for Rust development with local LLM agent workflows";
+        };
         nodejs = {
           path = ./templates/nodejs;
           description = "Flake for nodejs development";

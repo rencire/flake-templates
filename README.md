@@ -42,6 +42,13 @@ The agentic template also installs a small, prefixed skill bundle on
 `nix develop`, including `rencire/...` skills from
 `github:rencire/agent-skills`.
 
+Initialize a Rust project with the same agent tooling and a Rust development
+environment using the `rust-agentic` template:
+
+```
+nix flake new -t github:rencire/flake-templates/main#rust-agentic my_rust_agentic_project
+```
+
 ## Notes
 
 - Most (if not all) templates leverage the
