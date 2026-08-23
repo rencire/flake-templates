@@ -128,7 +128,7 @@ let
       entries = lib.concatMap mkSkillSetEntries selectedSets
         ++ builtins.map mkAtomicSkillEntry selectedSkills;
     in
-      entriesToAttrs targetName entries;
+    entriesToAttrs targetName entries;
 
   bundleFor = targetName: pkgs:
     agentSkillsLib.mkBundle {
