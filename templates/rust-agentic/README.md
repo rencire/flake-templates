@@ -1,5 +1,8 @@
 # Notes
 
+- OpenCode comes from pinned nixpkgs unstable (`pkgs.opencode`). Run
+  `nix flake update nixpkgs`, re-enter the shell, and restart OpenCode to update.
+  Unfree packages are already enabled for other agent tools; OpenCode is MIT-licensed.
 - This template installs local agent skills into common harness targets on
   `nix develop`.
 - Installed skills are namespaced by source so bundles can compose cleanly, for

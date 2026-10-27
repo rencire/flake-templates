@@ -1,7 +1,7 @@
 # nix/confix/opencode.nix
 { lib, pkgs, ... }:
 {
-  package = pkgs.llm-agents.opencode;
+  package = pkgs.opencode;
   settings = {
     "$schema" = "https://opencode.ai/config.json";
     plugin = [
