@@ -5,8 +5,13 @@
   Unfree packages are already enabled for other agent tools; OpenCode is MIT-licensed.
 - This template installs local agent skills into common harness targets on
   `nix develop`.
-- Installed skills are namespaced by source so bundles can compose cleanly, for
-  example `rencire/dev-loop`.
+- From the trusted Git root, run `worktree-init --register-opencode` in the
+  dev shell once per OpenCode project. New native worktrees link the same
+  `rc-*` skills without loading the child flake or granting direnv approval.
+  Launch OpenCode from the parent shell to inherit its tools. For existing
+  worktrees run `worktree-init` at their root from that environment.
+  Register again after changing the bundle or collecting its store path.
+  Registration preserves custom startup commands.
 - Run `nix run .#setup-entire` and `nix run .#setup-gstack` after generating
   this project to bootstrap your AI agent tooling. These are one-shot setup
   commands — commit the generated files after running them.

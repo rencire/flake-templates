@@ -12,6 +12,10 @@ let
       entire = inputs'."entire-cli-flake".packages.default;
     }
   );
+  worktreeInit = import ./worktree-init.nix {
+    pkgs = pkgs';
+    inherit agentSkillsLib agentBundle;
+  };
   configured = inputs.confix.lib.configure {
     pkgs = pkgs';
     configDir = ./confix;
@@ -32,6 +36,7 @@ in
     pkgs'.git
     pkgs'.entire
     configured.opencode
+    worktreeInit
     rustToolchain
     pkgs'.rust-analyzer-nightly
     # pkgs'.llm-agents.claude-code
@@ -39,13 +44,5 @@ in
     # pkgs'.llm-agents.gemini-cli
   ];
   env.GSTACK_HOME = ".gstack";
-  shellHook = pkgs'.lib.concatStringsSep "\n" (
-    pkgs'.lib.mapAttrsToList
-      (name: bundle: agentSkillsLib.mkShellHook {
-        pkgs = pkgs';
-        bundle = bundle pkgs';
-        targets = { ${name} = agentBundle.targets.${name}; };
-      })
-      agentBundle.bundles
-  );
+  shellHook = "${worktreeInit}/bin/worktree-init";
 }
