@@ -2,6 +2,11 @@
 # Exercise the packaged CLI with an isolated database and no external services.
 set -euo pipefail
 tests=$(cd "$(dirname "$0")" && pwd)
+expected=(rc-dev-loop rc-doc-table-of-contents rc-nix-repo rc-public-repo-readiness rc-vcs
+  rc-design-doc rc-domain-driven-design rc-software-architecture rc-system-architecture)
+if [[ -f Cargo.toml ]]; then
+  expected+=(rc-rust)
+fi
 for link in .agents/skills/rc-*; do
   if [[ -L "$link" && $(readlink "$link") == /nix/store/*-agent-skills-bundle/"${link##*/}" ]]; then
     echo "Obsolete skill link: $link" >&2
@@ -33,8 +38,7 @@ child=$(opencode api post /api/worktree --data "{\"projectID\":\"$id\",\"name\":
 cd "$child"
 test ! -e .agents
 test ! -e .claude
-bun "$tests/opencode.mjs" "$bundle" rc-dev-loop rc-doc-table-of-contents \
-  rc-nix-repo rc-public-repo-readiness rc-vcs
+bun "$tests/opencode.mjs" "$bundle" "${expected[@]}"
 
 # Check the other wrapped commands in the same isolated child worktree.
 for cli in pi claude; do

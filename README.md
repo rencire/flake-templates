@@ -42,6 +42,11 @@ In this repo and both agentic templates, start `opencode`, `pi`, or `claude`
 from the trusted dev shell. All three read one `rc-*` skill bundle from the
 Nix store. OpenCode defaults to a private server. Worktrees need no
 registration or separate shell activation.
+
+The root and `agentic` select `core` and `architecture` (9 skills).
+`rust-agentic` adds `rust` (10 skills). All three catalogs also offer
+`gui`, `dioxus` and `logging` as independent opt-ins.
+
 If you registered the old `worktree-init` command, clear that startup command
 in OpenCode project settings. Preserve unrelated custom commands.
 Test with `nix develop -c bash nix/tests/opencode.sh` from the repository root.
