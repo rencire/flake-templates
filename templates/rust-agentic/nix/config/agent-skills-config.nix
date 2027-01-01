@@ -24,6 +24,7 @@ in
     rc-prompt-conversation-log = rcSkill "prompt-conversation-log";
     rc-public-repo-readiness = rcSkill "public-repo-readiness";
     rc-rust = rcSkill "rust";
+    rc-service-development = rcSkill "service-development";
     rc-software-architecture = rcSkill "software-architecture";
     rc-system-architecture = rcSkill "system-architecture";
     rc-vcs = rcSkill "vcs";
@@ -43,6 +44,7 @@ in
     "rc-system-architecture"
   ];
   skillSets.rust = [ "rc-rust" ];
+  skillSets.services = [ "rc-service-development" ];
   skillSets.gui = [ "rc-application-gui" ];
   skillSets.dioxus = [ "rc-dioxus-ui" ];
   skillSets.logging = [ "rc-prompt-conversation-log" ];

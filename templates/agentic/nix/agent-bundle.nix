@@ -60,17 +60,7 @@ let
           builtins.replaceStrings
             [ "name: ${baseName}" "~/.gstack/" ]
             [ "name: ${name}" "\${GSTACK_HOME:-$HOME/.gstack}/" ]
-            # The pinned system-architecture description has an unquoted
-            # YAML colon. Pi skips the skill until upstream fixes it.
-            (
-              if name == "rc-system-architecture" then
-                builtins.replaceStrings
-                  [ "structural decisions: choosing" ]
-                  [ "structural decisions including choosing" ]
-                  original
-              else
-                original
-            );
+            original;
       };
 
   catalog = agentSkillsLib.discoverCatalog sourceDefs;

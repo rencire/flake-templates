@@ -45,7 +45,10 @@ registration or separate shell activation.
 
 The root and `agentic` select `core` and `architecture` (9 skills).
 `rust-agentic` adds `rust` (10 skills). All three catalogs also offer
-`gui`, `dioxus` and `logging` as independent opt-ins.
+`services`, `gui`, `dioxus` and `logging` as independent opt-ins.
+For APIs, workers and event consumers, add `"services"` to `selection.skillSets`
+in `nix/config/agent-skills-config.nix`. This enables `rc-service-development`
+and its Twelve-Factor checklist.
 
 If you registered the old `worktree-init` command, clear that startup command
 in OpenCode project settings. Preserve unrelated custom commands.
@@ -53,7 +56,9 @@ Test with `nix develop -c bash nix/tests/opencode.sh` from the repository root.
 From either agentic template run `nix develop -c bash ../../nix/tests/opencode.sh`.
 The test checks skill discovery across all three CLIs and inspects OpenCode
 tool access with a loopback provider. Update the expected IDs when changing
-`selection` in `nix/config/agent-skills-config.nix`.
+`selection` in `nix/config/agent-skills-config.nix`. For a project with the
+`services` set enabled, pass `--services` to the test script to also check
+discovery of the skill and the presence of its checklist.
 
 Initialize a Rust project with the same agent tooling and a Rust development
 environment using the `rust-agentic` template:

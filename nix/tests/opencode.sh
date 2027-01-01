@@ -7,6 +7,9 @@ expected=(rc-dev-loop rc-doc-table-of-contents rc-nix-repo rc-public-repo-readin
 if [[ -f Cargo.toml ]]; then
   expected+=(rc-rust)
 fi
+if [[ ${1-} == --services ]]; then
+  expected+=(rc-service-development)
+fi
 for link in .agents/skills/rc-*; do
   if [[ -L "$link" && $(readlink "$link") == /nix/store/*-agent-skills-bundle/"${link##*/}" ]]; then
     echo "Obsolete skill link: $link" >&2
@@ -24,6 +27,9 @@ jq -e 'has("permission") == false and (.plugin | index("opencode-worktree") == n
 test "$config" -ef "$(dirname "$(command -v opencode)")/../opencode-config.json"
 bundle=$(jq -er '.skills[0]' "$config")
 test -f "$bundle/rc-dev-loop/SKILL.md"
+if [[ ${1-} == --services ]]; then
+  test -s "$bundle/rc-service-development/references/twelve-factor.md"
+fi
 export OPENCODE_CONFIG="$tmp/test.json"
 jq 'del(.plugin, .plugins, .mcp, .provider, .providers)' "$config" > "$OPENCODE_CONFIG"
 mkdir "$tmp/test project"

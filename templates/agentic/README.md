@@ -12,7 +12,9 @@
   Claude Code uses `--add-dir` with a Nix directory containing only a
   `.claude/skills` link to that bundle. No checkout links are installed.
 - `selection.skillSets` in `nix/config/agent-skills-config.nix` defaults to
-  `core` and `architecture`. Add `rust`, `gui`, `dioxus` or `logging`
+  `core` and `architecture`. For APIs, workers and event consumers, add
+  `"services"` to enable `rc-service-development` and its Twelve-Factor
+  checklist. Other optional sets are `rust`, `gui`, `dioxus` and `logging`
   (prompt conversation log) as needed. Use `selection.skills` for individual
   skills outside the selected sets. Re-enter the shell and restart the CLI.
 - Run `nix run .#setup-entire` and `nix run .#setup-gstack` after generating
