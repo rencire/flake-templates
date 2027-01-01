@@ -1,11 +1,21 @@
-{ inputs, inputs', pkgs, ... }:
+{
+  inputs,
+  inputs',
+  pkgs,
+  ...
+}:
 let
   agentSkillsLib = inputs."agent-skills".lib."agent-skills";
   agentSkillsConfig = import ./config/agent-skills-config.nix;
   agentBundle = import ./agent-bundle.nix {
     inherit agentSkillsLib inputs;
     lib = pkgs.lib;
-    inherit (agentSkillsConfig) sources skills skillSets targets;
+    inherit (agentSkillsConfig)
+      sources
+      skills
+      skillSets
+      targets
+      ;
   };
   pkgs' = (pkgs.extend inputs."llm-agents".overlays.shared-nixpkgs).extend (
     _: prev: {

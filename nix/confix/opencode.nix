@@ -1,5 +1,10 @@
 # nix/confix/opencode.nix
-{ lib, pkgs, skillBundle, ... }:
+{
+  lib,
+  pkgs,
+  skillBundle,
+  ...
+}:
 {
   package = pkgs.llm-agents.opencode;
   # Keep the project environment on the server that executes tools.
@@ -21,10 +26,24 @@
     skills = [ (toString skillBundle) ];
     # Agent rules follow the global allow; restrict exploration to local reads.
     agents.explore.permissions = [
-      { action = "*"; resource = "*"; effect = "deny"; }
-    ] ++ map (action: { inherit action; resource = "*"; effect = "allow"; }) [
-      "read" "glob" "grep"
-    ];
+      {
+        action = "*";
+        resource = "*";
+        effect = "deny";
+      }
+    ]
+    ++
+      map
+        (action: {
+          inherit action;
+          resource = "*";
+          effect = "allow";
+        })
+        [
+          "read"
+          "glob"
+          "grep"
+        ];
     plugin = [
       "superpowers@git+https://github.com/obra/superpowers.git"
     ];
