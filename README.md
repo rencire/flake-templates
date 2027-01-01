@@ -44,6 +44,9 @@ directly from the shell's Nix bundle. Worktrees need no registration.
 If you registered the old `worktree-init` command, clear that startup command
 in OpenCode project settings. Preserve unrelated custom commands.
 Test with `nix develop -c bash nix/tests/opencode.sh` from the repository root.
+From either agentic template run `nix develop -c bash ../../nix/tests/opencode.sh`.
+The test checks the expected skill IDs and paths, then inspects model requests
+with a loopback provider. Update the expected IDs when changing the selection.
 
 Initialize a Rust project with the same agent tooling and a Rust development
 environment using the `rust-agentic` template:

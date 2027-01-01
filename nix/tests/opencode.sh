@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Exercise the packaged CLI with an isolated database and no external services.
 set -euo pipefail
+tests=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" XDG_CONFIG_HOME="$tmp/config" XDG_DATA_HOME="$tmp/data"
@@ -25,8 +26,5 @@ child=$(opencode api post /api/worktree --data "{\"projectID\":\"$id\",\"name\":
 cd "$child"
 test ! -e .agents
 test ! -e .claude
-session=$(opencode api post /api/session --data "$(jq -nc --arg directory "$PWD" '{location:{directory:$directory}}')" | jq -er .data.id)
-opencode api post "/api/experimental/session/$session/skill" --data '{"id":"rc-dev-loop","resume":false}'
-opencode api get /api/config | jq -e --arg bundle "$bundle" '
-  .[] | select(.info.skills == [$bundle]) |
-  .info.agents.explore.permissions | any(.action=="skill" and .resource=="*" and .effect=="deny")'
+bun "$tests/opencode.mjs" "$bundle" rc-dev-loop rc-doc-table-of-contents \
+  rc-nix-repo rc-public-repo-readiness rc-vcs
