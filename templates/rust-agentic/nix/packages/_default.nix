@@ -1,4 +1,9 @@
-{ inputs, pkgs, src, ... }:
+{
+  inputs,
+  pkgs,
+  src,
+  ...
+}:
 let
   rustToolchain =
     with inputs.fenix.packages.${pkgs.system};
