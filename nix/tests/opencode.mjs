@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-// Expose one direct MCP tool so the allowlist test includes external tools.
+// Include an external tool in the model request checks.
 if (process.argv[2] === "--fixture") {
   for await (const line of createInterface({ input: process.stdin })) {
     const { id, method, params } = JSON.parse(line);
@@ -79,6 +79,13 @@ try {
     assert.equal(skills.find(s => s.id === id)?.path, `${bundle}/${id}/SKILL.md`);
   }
   console.log("Verified skill sources:", expected.length);
+  const explore = (await api("agent")).find(a => a.id === "explore");
+  const external = explore.permissions.filter(p =>
+    ["*", "external_directory"].includes(p.action) && p.resource === "*");
+  assert.equal(external.at(-1).effect, "allow", "explore can access sibling projects");
+  for (const rules of [config, config.agents?.explore, config.agent?.explore]) {
+    assert.equal(rules?.permission ?? rules?.permissions, undefined);
+  }
   for (const agent of ["general", "explore"]) {
     const id = await child(agent);
     const response = new Promise(resolve => requests.set(agent, resolve));
@@ -90,7 +97,10 @@ try {
     if (agent === "general") {
       assert(tools.includes("skill"));
       assert(tools.some(name => name.includes("fixture")));
-    } else assert.deepEqual(tools, ["glob", "grep", "read"]);
+    } else {
+      assert(tools.includes("read"));
+      assert(!tools.some(name => ["skill", "edit", "write", "patch"].includes(name) || name.includes("fixture")));
+    }
   }
 } finally {
   if (server.kill()) await once(server, "exit", { signal: AbortSignal.timeout(10000) });

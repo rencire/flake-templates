@@ -24,30 +24,9 @@
   settings = {
     "$schema" = "https://opencode.ai/config.json";
     skills = [ (toString skillBundle) ];
-    # Agent rules follow the global allow; restrict exploration to local reads.
-    agents.explore.permissions = [
-      {
-        action = "*";
-        resource = "*";
-        effect = "deny";
-      }
-    ]
-    ++
-      map
-        (action: {
-          inherit action;
-          resource = "*";
-          effect = "allow";
-        })
-        [
-          "read"
-          "glob"
-          "grep"
-        ];
     plugin = [
       "superpowers@git+https://github.com/obra/superpowers.git"
     ];
-    permission = "allow";
     mcp = {
       nixos = {
         type = "local";

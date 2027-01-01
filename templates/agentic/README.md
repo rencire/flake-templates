@@ -7,9 +7,8 @@
   default to a private server per invocation. Use `--server` to connect to
   an existing server. Each workspace may start its own local MCP processes.
 - OpenCode reads `rc-*` skills from the Nix store, including in worktrees.
-  No registration or child shell activation is required. The `explore`
-  model gets only `read`, `glob` and `grep`. The session API can still
-  attach skills manually. Re-enter the shell and relaunch after
+  No registration or child shell activation is required. OpenCode's default
+  agent permissions apply. Re-enter the shell and relaunch after
   changing the bundle.
 - Run `nix run .#setup-entire` and `nix run .#setup-gstack` after generating
   this project to bootstrap your AI agent tooling. These are one-shot setup
