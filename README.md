@@ -38,9 +38,17 @@ nix run .#setup-entire
 This writes Entire and agent config into the repo, such as `.entire/` and
 `.opencode/`, which should then be committed in the generated project.
 
-The agentic template also installs a small, prefixed skill bundle on
-`nix develop`, including `rencire/...` skills from
-`github:rencire/agent-skills`.
+In this repo and both agentic templates, start `opencode`, `pi`, or `claude`
+from the trusted dev shell. All three read one `rc-*` skill bundle from the
+Nix store. OpenCode defaults to a private server. Worktrees need no
+registration or separate shell activation.
+If you registered the old `worktree-init` command, clear that startup command
+in OpenCode project settings. Preserve unrelated custom commands.
+Test with `nix develop -c bash nix/tests/opencode.sh` from the repository root.
+From either agentic template run `nix develop -c bash ../../nix/tests/opencode.sh`.
+The test checks skill discovery across all three CLIs and inspects OpenCode
+tool access with a loopback provider. Update the expected IDs when changing
+`selection` in `nix/config/agent-skills-config.nix`.
 
 Initialize a Rust project with the same agent tooling and a Rust development
 environment using the `rust-agentic` template:

@@ -19,10 +19,12 @@ let
     echo "-> Installing gstack for claude..."
     ./setup --prefix
 
-    ${lib.concatStringsSep "\n" (builtins.map (host: ''
-      echo "-> Installing gstack for ${host}..."
-      ./setup --prefix --host "${host}"
-    '') gstackCfg.extraHosts)}
+    ${lib.concatStringsSep "\n" (
+      builtins.map (host: ''
+        echo "-> Installing gstack for ${host}..."
+        ./setup --prefix --host "${host}"
+      '') gstackCfg.extraHosts
+    )}
 
     ${lib.optionalString gstackCfg.team.enable ''
       echo "-> Enabling team mode..."

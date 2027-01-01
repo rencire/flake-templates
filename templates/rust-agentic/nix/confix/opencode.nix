@@ -1,14 +1,32 @@
 # nix/confix/opencode.nix
-{ lib, pkgs, ... }:
 {
-  package = pkgs.opencode;
+  lib,
+  pkgs,
+  skillBundle,
+  ...
+}:
+{
+  package = pkgs.llm-agents.opencode;
+  # Keep the project environment on the server that executes tools.
+  runShell = [
+    ''
+      private=true
+      case "''${1-}" in serve|service|pair) private=false ;; esac
+      for arg in "$@"; do
+        case "$arg" in
+          --server|--server=*|--standalone) private=false; break ;;
+          --) break ;;
+        esac
+      done
+      if $private; then set -- --standalone "$@"; fi
+    ''
+  ];
   settings = {
     "$schema" = "https://opencode.ai/config.json";
+    skills = [ (toString skillBundle) ];
     plugin = [
-      "opencode-worktree"
       "superpowers@git+https://github.com/obra/superpowers.git"
     ];
-    permission = "allow";
     mcp = {
       nixos = {
         type = "local";

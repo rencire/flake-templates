@@ -50,9 +50,10 @@
   };
 
   outputs =
-    { flakelight
-    , fenix
-    , ...
+    {
+      flakelight,
+      fenix,
+      ...
     }@inputs:
     flakelight ./. {
       inherit inputs;
