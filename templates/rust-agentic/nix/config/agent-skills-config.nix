@@ -29,10 +29,8 @@ in
     "rc-vcs"
   ];
 
-  targets = {
-    agents = {
-      skillSets = [ "rc" ];
-      skills = [ ];
-    };
+  selection = {
+    skillSets = [ "rc" ];
+    skills = [ ];
   };
 }

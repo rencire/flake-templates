@@ -6,10 +6,13 @@
 - Run `opencode` in the trusted dev shell. The TUI, `run`, `mini` and `api`
   default to a private server per invocation. Use `--server` to connect to
   an existing server. Each workspace may start its own local MCP processes.
-- OpenCode reads `rc-*` skills from the Nix store, including in worktrees.
-  No registration or child shell activation is required. OpenCode's default
-  agent permissions apply. Re-enter the shell and relaunch after
-  changing the bundle.
+- Run `opencode`, `pi` or `claude` from the parent shell in any worktree.
+  OpenCode uses its default permissions and reads the Nix skill bundle
+  through `settings.skills`. Pi uses `--skill` unless you pass `--no-skills`.
+  Claude Code uses `--add-dir` with a Nix directory containing only a
+  `.claude/skills` link to that bundle. No checkout links are installed.
+  Edit `selection` in `nix/config/agent-skills-config.nix`, then re-enter
+  the shell and relaunch the CLI to pick up changes.
 - Run `nix run .#setup-entire` and `nix run .#setup-gstack` after generating
   this project to bootstrap your AI agent tooling. These are one-shot setup
   commands — commit the generated files after running them.

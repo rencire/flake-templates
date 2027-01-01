@@ -15,6 +15,7 @@ export XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/state"
 unset OPENCODE_CONFIG_CONTENT OPENCODE_SESSION_ID OPENCODE_TUI_CONFIG
 export OPENCODE_DISABLE_DEFAULT_PLUGINS=1 OPENCODE_DISABLE_AUTOUPDATE=1
 config=$OPENCODE_CONFIG
+jq -e 'has("permission") == false and (.plugin | index("opencode-worktree") == null)' "$config" >/dev/null
 test "$config" -ef "$(dirname "$(command -v opencode)")/../opencode-config.json"
 bundle=$(jq -er '.skills[0]' "$config")
 test -f "$bundle/rc-dev-loop/SKILL.md"
@@ -34,3 +35,31 @@ test ! -e .agents
 test ! -e .claude
 bun "$tests/opencode.mjs" "$bundle" rc-dev-loop rc-doc-table-of-contents \
   rc-nix-repo rc-public-repo-readiness rc-vcs
+
+# Check the other wrapped commands in the same isolated child worktree.
+for cli in pi claude; do
+  command -v "$cli" >/dev/null || { echo "Missing $cli in the dev shell" >&2; exit 1; }
+done
+export PI_CODING_AGENT_DIR="$HOME/.pi/agent" CLAUDE_CONFIG_DIR="$HOME/.claude"
+export ANTHROPIC_BASE_URL=http://127.0.0.1:1 ANTHROPIC_AUTH_TOKEN=test
+pi list --help | grep '^  pi list \[' >/dev/null
+claude auth --help | grep 'Usage: claude auth' >/dev/null
+pi_commands() {
+  echo '{"type":"get_commands"}' |
+    timeout 30 pi --no-extensions --no-session --mode rpc "$@" |
+    jq -er 'select(.command=="get_commands" and .success) | [.data.commands[] |
+      select(.source=="skill") | .name | ltrimstr("skill:")] | sort'
+}
+pi_commands --no-skills | jq -e 'length==0' >/dev/null
+pi_commands | jq -r '.[]' > "$tmp/pi"
+echo '{"type":"control_request","request_id":"test","request":{"subtype":"initialize"}}' |
+  timeout 30 claude --bare -p --verbose --input-format stream-json --output-format stream-json |
+  jq -er 'select(.type=="control_response") | .response.response.commands[].name' > "$tmp/claude"
+for cli in pi claude; do
+  for skill in "$bundle"/*; do
+    grep -Fxq "${skill##*/}" "$tmp/$cli" || { echo "$cli missing ${skill##*/}" >&2; exit 1; }
+  done
+done
+test ! -e .agents/skills
+test ! -e .claude/skills
+echo "Pi and Claude Code discovered all bundled skills"
