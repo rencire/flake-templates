@@ -1,19 +1,15 @@
 # Notes
 
-- OpenCode comes from pinned nixpkgs unstable (`pkgs.opencode`). Run
-  `nix flake update nixpkgs`, re-enter the shell, and restart OpenCode to update.
+- OpenCode comes from the pinned `llm-agents` input (`pkgs.llm-agents.opencode`). Run
+  `nix flake update llm-agents`, re-enter the shell, and restart OpenCode to update.
   Unfree packages are already enabled for other agent tools; OpenCode is MIT-licensed.
-- This template installs local agent skills into common harness targets on
-  `nix develop`.
-- From the trusted Git root, run `worktree-init --register-opencode` in the
-  dev shell once per OpenCode project. New native worktrees link the same
-  `rc-*` skills without loading the child flake or granting direnv approval.
-  Launch OpenCode from the parent shell to inherit its tools. For existing
-  worktrees run `worktree-init` at their root from that environment.
-  Register again after changing the bundle or collecting its store path.
-  Registration preserves custom startup commands.
-  Concurrent initializers serialize per checkout. If a local skill conflicts
-  with a selected skill, move it aside and rerun `worktree-init`.
+- Run `opencode` in the trusted dev shell. The TUI, `run`, `mini` and `api`
+  default to a private server per invocation. Use `--server` to connect to
+  an existing server. Each workspace may start its own local MCP processes.
+- OpenCode reads `rc-*` skills from the Nix store, including in worktrees.
+  No registration or child shell activation is required. The `explore`
+  agent has skill loading disabled. Re-enter the shell and relaunch after
+  changing the bundle.
 - Run `nix run .#setup-entire` and `nix run .#setup-gstack` after generating
   this project to bootstrap your AI agent tooling. These are one-shot setup
   commands — commit the generated files after running them.
