@@ -14,7 +14,7 @@ let
   );
   worktreeInit = import ./worktree-init.nix {
     pkgs = pkgs';
-    inherit agentSkillsLib agentBundle;
+    inherit agentBundle;
   };
   configured = inputs.confix.lib.configure {
     pkgs = pkgs';
@@ -34,6 +34,8 @@ in
   packages = [
     pkgs'.bun
     pkgs'.git
+    pkgs'.coreutils
+    pkgs'.jq
     pkgs'.entire
     configured.opencode
     worktreeInit

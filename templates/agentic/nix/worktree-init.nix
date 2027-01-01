@@ -1,17 +1,9 @@
-{ pkgs, agentSkillsLib, agentBundle }:
+{ pkgs, agentBundle }:
 let
-  roots = { agents = ".agents"; claude = ".claude"; };
-  directories = map (name: roots.${name}) (builtins.attrNames agentBundle.targets);
-  installSkills = pkgs.lib.concatStringsSep "\n" (
-    pkgs.lib.mapAttrsToList (
-      name: bundle:
-      agentSkillsLib.mkShellHook {
-        inherit pkgs;
-        bundle = bundle pkgs;
-        targets.${name} = agentBundle.targets.${name};
-      }
-    ) agentBundle.bundles
-  );
+  targets = pkgs.lib.mapAttrsToList (name: target: {
+    inherit (target) dest;
+    bundle = toString (agentBundle.bundles.${name} pkgs);
+  }) agentBundle.targets;
 in
 pkgs.writeShellApplication {
   name = "worktree-init";
@@ -40,24 +32,7 @@ pkgs.writeShellApplication {
     fi
     [[ $# == 0 ]] || { echo "Usage: worktree-init [--register-opencode]" >&2; exit 2; }
 
-    # Never follow a checkout's symlinks into another workspace.
-    roots=(${builtins.concatStringsSep " " directories})
-    for root in "''${roots[@]}"; do
-      if [[ -L "$root" || -L "$root/skills" ]]; then
-        echo "Refusing to install through symlink: $root/skills" >&2
-        exit 1
-      fi
-      # After GC the upstream installer cannot resolve its old links with readlink -f.
-      for link in "$root"/skills/*; do
-        [[ -L "$link" && ! -e "$link" ]] || continue
-        old=$(readlink "$link")
-        if [[ "$old" =~ ^/nix/store/[a-z0-9]{32}-agent-skills-bundle/([^/]+)$ &&
-              "''${BASH_REMATCH[1]}" == "''${link##*/}" ]]; then
-          unlink "$link"
-        fi
-      done
-    done
-    unset AGENT_SKILLS_ROOT AGENT_SKILLS_FORCE AGENT_SKILLS_LOCAL_DESTS
-    ${installSkills}
+    exec ${pkgs.python3}/bin/python3 -I ${./sync-skills.py} \
+      ${pkgs.lib.escapeShellArg (builtins.toJSON targets)}
   '';
 }

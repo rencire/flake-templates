@@ -12,6 +12,8 @@
   worktrees run `worktree-init` at their root from that environment.
   Register again after changing the bundle or collecting its store path.
   Registration preserves custom startup commands.
+  Concurrent initializers serialize per checkout. If a local skill conflicts
+  with a selected skill, move it aside and rerun `worktree-init`.
 - Run `nix run .#setup-entire` and `nix run .#setup-gstack` after generating
   this project to bootstrap your AI agent tooling. These are one-shot setup
   commands — commit the generated files after running them.

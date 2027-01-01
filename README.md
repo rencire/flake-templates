@@ -45,6 +45,10 @@ Repeat after changing the approved skill bundle or collecting its store path.
 Test in an isolated project with `nix develop -c bash nix/tests/worktree-init.sh`
 from the template repository root.
 
+Concurrent initializers serialize per checkout. Only same-name links into
+Nix skill bundles are managed. If a local skill conflicts with a selected
+skill, move it aside and rerun `worktree-init`.
+
 Initialize a Rust project with the same agent tooling and a Rust development
 environment using the `rust-agentic` template:
 
