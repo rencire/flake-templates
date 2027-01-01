@@ -2,6 +2,14 @@
 # Exercise the packaged CLI with an isolated database and no external services.
 set -euo pipefail
 tests=$(cd "$(dirname "$0")" && pwd)
+expected=(rc-dev-loop rc-doc-table-of-contents rc-nix-repo rc-public-repo-readiness rc-vcs
+  rc-design-doc rc-domain-driven-design rc-software-architecture rc-system-architecture)
+if [[ -f Cargo.toml ]]; then
+  expected+=(rc-rust)
+fi
+if [[ ${1-} == --services ]]; then
+  expected+=(rc-service-development)
+fi
 for link in .agents/skills/rc-*; do
   if [[ -L "$link" && $(readlink "$link") == /nix/store/*-agent-skills-bundle/"${link##*/}" ]]; then
     echo "Obsolete skill link: $link" >&2
@@ -19,6 +27,9 @@ jq -e 'has("permission") == false and (.plugin | index("opencode-worktree") == n
 test "$config" -ef "$(dirname "$(command -v opencode)")/../opencode-config.json"
 bundle=$(jq -er '.skills[0]' "$config")
 test -f "$bundle/rc-dev-loop/SKILL.md"
+if [[ ${1-} == --services ]]; then
+  test -s "$bundle/rc-service-development/references/twelve-factor.md"
+fi
 export OPENCODE_CONFIG="$tmp/test.json"
 jq 'del(.plugin, .plugins, .mcp, .provider, .providers)' "$config" > "$OPENCODE_CONFIG"
 mkdir "$tmp/test project"
@@ -33,8 +44,7 @@ child=$(opencode api post /api/worktree --data "{\"projectID\":\"$id\",\"name\":
 cd "$child"
 test ! -e .agents
 test ! -e .claude
-bun "$tests/opencode.mjs" "$bundle" rc-dev-loop rc-doc-table-of-contents \
-  rc-nix-repo rc-public-repo-readiness rc-vcs
+bun "$tests/opencode.mjs" "$bundle" "${expected[@]}"
 
 # Check the other wrapped commands in the same isolated child worktree.
 for cli in pi claude; do

@@ -11,8 +11,12 @@
   through `settings.skills`. Pi uses `--skill` unless you pass `--no-skills`.
   Claude Code uses `--add-dir` with a Nix directory containing only a
   `.claude/skills` link to that bundle. No checkout links are installed.
-  Edit `selection` in `nix/config/agent-skills-config.nix`, then re-enter
-  the shell and relaunch the CLI to pick up changes.
+- `selection.skillSets` in `nix/config/agent-skills-config.nix` defaults to
+  `core` and `architecture`. For APIs, workers and event consumers, add
+  `"services"` to enable `rc-service-development` and its Twelve-Factor
+  checklist. Other optional sets are `rust`, `gui`, `dioxus` and `logging`
+  (prompt conversation log) as needed. Use `selection.skills` for individual
+  skills outside the selected sets. Re-enter the shell and restart the CLI.
 - Run `nix run .#setup-entire` and `nix run .#setup-gstack` after generating
   this project to bootstrap your AI agent tooling. These are one-shot setup
   commands — commit the generated files after running them.

@@ -752,11 +752,11 @@
     "rencire-skills_3": {
       "flake": false,
       "locked": {
-        "lastModified": 1795681005,
-        "narHash": "sha256-n3gwyiYunIntvaXVEMPvPMOEG3LGfYS3zfZ5OhizCYw=",
+        "lastModified": 1798799362,
+        "narHash": "sha256-16iyZrA3WuXKiLgD0sig8yolJFhTK/wGxAlNq8WsMRc=",
         "owner": "rencire",
         "repo": "agent-skills",
-        "rev": "406972f21dc0fc43c688b94cd48c7b10df945466",
+        "rev": "d3a8252426fb6a821f55aeefeaa3c67a9fce286d",
         "type": "github"
       },
       "original": {
