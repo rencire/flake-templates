@@ -2,6 +2,12 @@
 # Exercise the packaged CLI with an isolated database and no external services.
 set -euo pipefail
 tests=$(cd "$(dirname "$0")" && pwd)
+for link in .agents/skills/rc-*; do
+  if [[ -L "$link" && $(readlink "$link") == /nix/store/*-agent-skills-bundle/"${link##*/}" ]]; then
+    echo "Obsolete skill link: $link" >&2
+    exit 1
+  fi
+done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" XDG_CONFIG_HOME="$tmp/config" XDG_DATA_HOME="$tmp/data"

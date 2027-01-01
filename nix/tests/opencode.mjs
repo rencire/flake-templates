@@ -5,6 +5,21 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
+import { fileURLToPath } from "node:url";
+
+// Expose one direct MCP tool so the allowlist test includes external tools.
+if (process.argv[2] === "--fixture") {
+  for await (const line of createInterface({ input: process.stdin })) {
+    const { id, method, params } = JSON.parse(line);
+    if (id === undefined) continue;
+    const result = method === "initialize" ? {
+      protocolVersion: params.protocolVersion, capabilities: { tools: {} },
+      serverInfo: { name: "fixture", version: "1" },
+    } : { tools: [{ name: "fixture", description: "Test tool", inputSchema: { type: "object" } }] };
+    console.log(JSON.stringify({ jsonrpc: "2.0", id, result }));
+  }
+  process.exit(0);
+}
 
 // Inspect OpenCode's outgoing model requests without contacting a real provider.
 const [bundle, ...expected] = process.argv.slice(2);
@@ -23,6 +38,10 @@ provider.listen(0, "127.0.0.1");
 await once(provider, "listening");
 const file = process.env.OPENCODE_CONFIG;
 const config = JSON.parse(readFileSync(file));
+config.mcp = { servers: { fixture: {
+  type: "local", codemode: false, legacy: true,
+  command: [process.execPath, fileURLToPath(import.meta.url), "--fixture"],
+} } };
 config.provider = { probe: {
   npm: "@ai-sdk/openai-compatible", name: "Probe",
   options: { baseURL: `http://127.0.0.1:${provider.address().port}/v1`, apiKey: "test" },
@@ -68,8 +87,10 @@ try {
     const data = await Promise.race([response, once(timer, "abort").then(() => assert.fail(agent))]);
     const tools = data.tools.map(t => t.function.name).sort();
     console.log(agent, tools.join(", "));
-    if (agent === "general") assert(tools.includes("skill"));
-    else assert.deepEqual(tools, ["glob", "grep", "read"]);
+    if (agent === "general") {
+      assert(tools.includes("skill"));
+      assert(tools.some(name => name.includes("fixture")));
+    } else assert.deepEqual(tools, ["glob", "grep", "read"]);
   }
 } finally {
   if (server.kill()) await once(server, "exit", { signal: AbortSignal.timeout(10000) });
